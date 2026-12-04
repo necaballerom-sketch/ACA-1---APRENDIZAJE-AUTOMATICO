@@ -79,7 +79,7 @@ def build_poster_html(
 <title>Póster Infográfico ACA 1 — Aprendizaje Automático (CUN)</title>
 <style>
   @page {{
-    size: 420mm 594mm;
+    size: 420mm auto;
     margin: 0;
   }}
   * {{
@@ -89,11 +89,10 @@ def build_poster_html(
   }}
   body {{
     width: 420mm;
-    height: 594mm;
+    min-height: 594mm;
     font-family: 'Segoe UI', 'Inter', Arial, sans-serif;
     background: #F1F5F9;
     color: #0F172A;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
   }}
@@ -410,10 +409,10 @@ def build_poster_html(
     background: linear-gradient(120deg, #0F172A 0%, #1E293B 100%);
     color: #FFFFFF;
     border-radius: 4mm;
-    padding: 5mm 7mm;
+    padding: 5.5mm 6.5mm;
     display: grid;
-    grid-template-columns: 1.15fr 1fr 1fr 1fr;
-    gap: 5mm;
+    grid-template-columns: 0.95fr 1fr 1fr 1fr;
+    gap: 4.5mm;
     align-items: center;
   }}
   .links-intro h3 {{
@@ -720,8 +719,9 @@ def build_poster_html(
       <div class="link-item">
         <img class="qr" src="{qr_repo}" alt="QR Repositorio" />
         <div class="link-text">
-          <div class="ltitle">Repositorio GitHub &amp; Notebook</div>
+          <div class="ltitle">Repositorio GitHub &amp; Notebook (.ipynb)</div>
           <a href="{repo_url}">{repo_url}</a>
+          <a href="{repo_url}/blob/main/notebooks/ACA1_Olist_Modelado_Comparativo.ipynb" style="margin-top:1mm; color:#93C5FD;">📓 Ver Notebook ejecutado (.ipynb)</a>
         </div>
       </div>
       <div class="link-item">
@@ -772,19 +772,23 @@ def main() -> None:
 
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", headless=True)
-        page = browser.new_page(viewport={"width": 1587, "height": 2245})
+        page = browser.new_page(viewport={"width": 1587, "height": 2600})
         page.goto(html_path.as_uri(), wait_until="networkidle")
         page.wait_for_timeout(800)
+        # Medir altura real exacta del contenido en píxeles (96 DPI -> mm) y añadir 6 mm de margen inferior seguro
+        content_height_px = page.evaluate("() => Math.ceil(document.body.getBoundingClientRect().height)")
+        height_mm = round(content_height_px * 25.4 / 96.0 + 6.0, 1)
         page.pdf(
             path=str(pdf_path),
             width="420mm",
-            height="594mm",
+            height=f"{height_mm}mm",
             print_background=True,
             margin={"top": "0mm", "right": "0mm", "bottom": "0mm", "left": "0mm"},
             page_ranges="1",
         )
         page.screenshot(path=str(preview_path), full_page=True)
         browser.close()
+    print(f"Altura dinámica exacta aplicada al PDF: 420mm x {height_mm}mm (contenido: {content_height_px}px)")
 
     # Copiar también el PDF en la raíz de ACA 1 para entrega inmediata en Cdigital
     top_pdf = base_dir.parent / "ACA1_Poster_Infografico_Caballero_Castillo.pdf"
