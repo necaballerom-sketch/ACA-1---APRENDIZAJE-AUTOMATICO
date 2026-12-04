@@ -788,10 +788,13 @@ def main() -> None:
 
     # Copiar también el PDF en la raíz de ACA 1 para entrega inmediata en Cdigital
     top_pdf = base_dir.parent / "ACA1_Poster_Infografico_Caballero_Castillo.pdf"
-    top_pdf.write_bytes(pdf_path.read_bytes())
+    try:
+        top_pdf.write_bytes(pdf_path.read_bytes())
+        print(f"Copia lista en carpeta ACA 1: {top_pdf}")
+    except PermissionError:
+        print(f"Aviso: {top_pdf} está abierto en otro programa; cierra el visor PDF o usa la copia actualizada en {pdf_path}")
 
     print(f"Póster PDF generado: {pdf_path} ({pdf_path.stat().st_size:,} bytes)")
-    print(f"Copia lista en carpeta ACA 1: {top_pdf}")
     print(f"Vista previa PNG: {preview_path}")
 
 

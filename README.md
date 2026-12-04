@@ -5,6 +5,10 @@ Escuela de Ingeniería | Especialización en Inteligencia Artificial
 **Asignatura:** Aprendizaje Automático | **Docente:** Hamilton Rivera Flor  
 **Integrantes:** Nicols Ernesto Caballero Modera & Paola Andrea Castillo Ruiz
 
+## Enlaces del Proyecto
+- **Aplicación Interactiva (Streamlit Cloud):** https://aca-1---aprendizaje-automatico-bxjyg7pwfjd3bmtqnmtgxf.streamlit.app/
+- **Repositorio GitHub:** https://github.com/necaballerom-sketch/ACA-1---APRENDIZAJE-AUTOMATICO
+
 ## Descripción del Proyecto
 Solución integral de Machine Learning sobre el conjunto relacional **Brazilian E-Commerce Public Dataset by Olist** (9 tablas, 1,550,922 registros brutos, 95,824 pedidos entregados válidos) orientada a predecir el riesgo de insatisfacción del cliente (`review_score <= 3`) al finalizar la entrega y habilitar acciones preventivas de retención CRM.
 
