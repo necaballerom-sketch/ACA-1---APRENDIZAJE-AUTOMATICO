@@ -1,0 +1,126 @@
+{
+  "tablas_integradas": 9,
+  "registros_totales_brutos": 1550922,
+  "auditoria_tablas": {
+    "orders": {
+      "archivo": "olist_orders_dataset.csv",
+      "filas": 99441,
+      "columnas": 8,
+      "nulos_totales": 4908,
+      "pct_celdas_nulas": 0.62
+    },
+    "items": {
+      "archivo": "olist_order_items_dataset.csv",
+      "filas": 112650,
+      "columnas": 7,
+      "nulos_totales": 0,
+      "pct_celdas_nulas": 0.0
+    },
+    "payments": {
+      "archivo": "olist_order_payments_dataset.csv",
+      "filas": 103886,
+      "columnas": 5,
+      "nulos_totales": 0,
+      "pct_celdas_nulas": 0.0
+    },
+    "products": {
+      "archivo": "olist_products_dataset.csv",
+      "filas": 32951,
+      "columnas": 9,
+      "nulos_totales": 2448,
+      "pct_celdas_nulas": 0.83
+    },
+    "categories": {
+      "archivo": "product_category_name_translation.csv",
+      "filas": 71,
+      "columnas": 2,
+      "nulos_totales": 0,
+      "pct_celdas_nulas": 0.0
+    },
+    "customers": {
+      "archivo": "olist_customers_dataset.csv",
+      "filas": 99441,
+      "columnas": 5,
+      "nulos_totales": 0,
+      "pct_celdas_nulas": 0.0
+    },
+    "sellers": {
+      "archivo": "olist_sellers_dataset.csv",
+      "filas": 3095,
+      "columnas": 4,
+      "nulos_totales": 0,
+      "pct_celdas_nulas": 0.0
+    },
+    "reviews": {
+      "archivo": "olist_order_reviews_dataset.csv",
+      "filas": 99224,
+      "columnas": 7,
+      "nulos_totales": 145903,
+      "pct_celdas_nulas": 21.01
+    },
+    "geolocation": {
+      "archivo": "olist_geolocation_dataset.csv",
+      "filas": 1000163,
+      "columnas": 5,
+      "nulos_totales": 0,
+      "pct_celdas_nulas": 0.0
+    }
+  },
+  "geolocalizacion": {
+    "registros_geo_brutos": 1000163,
+    "coordenadas_atipicas_eliminadas": 42,
+    "prefijos_postales_unicos": 19010
+  },
+  "pedidos_brutos": 99441,
+  "pedidos_entregados_validos": 96470,
+  "pedidos_dataset_maestro": 95824,
+  "tasa_insatisfaccion_pct": 21.04,
+  "distribucion_review_score": {
+    "1": 9340,
+    "2": 2922,
+    "3": 7903,
+    "4": 18894,
+    "5": 56765
+  },
+  "tasa_entrega_tardia_pct": 7.99,
+  "insatisfaccion_a_tiempo_pct": 17.19,
+  "insatisfaccion_tardia_pct": 65.34,
+  "top_categorias": [
+    "bed_bath_table",
+    "health_beauty",
+    "sports_leisure",
+    "computers_accessories",
+    "furniture_decor",
+    "housewares",
+    "watches_gifts",
+    "telephony",
+    "auto",
+    "toys",
+    "cool_stuff",
+    "garden_tools",
+    "perfumery",
+    "baby",
+    "electronics"
+  ],
+  "top_estados": [
+    "SP",
+    "RJ",
+    "MG",
+    "RS",
+    "PR",
+    "SC",
+    "BA",
+    "DF"
+  ],
+  "nulos_restantes_pre_imputacion": {
+    "horas_aprobacion": 14,
+    "dias_despacho_carrier": 1,
+    "dias_transito": 1,
+    "pago_total": 1,
+    "num_cuotas": 1,
+    "num_pagos": 1,
+    "fotos_promedio": 1324,
+    "longitud_descripcion": 1324,
+    "distancia_km": 478
+  }
+}

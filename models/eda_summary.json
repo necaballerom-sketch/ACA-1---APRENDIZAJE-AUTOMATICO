@@ -1,0 +1,121 @@
+{
+  "retraso_vs_insatisfaccion": [
+    {
+      "dias_retraso": "<-10d",
+      "pedidos": 56871,
+      "tasa_insatisfaccion": 16.35
+    },
+    {
+      "dias_retraso": "-10 a -3d",
+      "pedidos": 26553,
+      "tasa_insatisfaccion": 18.07
+    },
+    {
+      "dias_retraso": "-3 a 0d",
+      "pedidos": 4705,
+      "tasa_insatisfaccion": 22.55
+    },
+    {
+      "dias_retraso": "0 a +3d",
+      "pedidos": 2636,
+      "tasa_insatisfaccion": 33.57
+    },
+    {
+      "dias_retraso": "+3 a +7d",
+      "pedidos": 1773,
+      "tasa_insatisfaccion": 72.14
+    },
+    {
+      "dias_retraso": "+7 a +15d",
+      "pedidos": 1917,
+      "tasa_insatisfaccion": 87.43
+    },
+    {
+      "dias_retraso": ">+15d",
+      "pedidos": 1335,
+      "tasa_insatisfaccion": 87.34
+    }
+  ],
+  "categoria_vs_insatisfaccion": [
+    {
+      "categoria_agrupada": "bed_bath_table",
+      "pedidos": 9090,
+      "tasa_insatisfaccion": 25.65
+    },
+    {
+      "categoria_agrupada": "telephony",
+      "pedidos": 4049,
+      "tasa_insatisfaccion": 23.96
+    },
+    {
+      "categoria_agrupada": "furniture_decor",
+      "pedidos": 6142,
+      "tasa_insatisfaccion": 23.54
+    },
+    {
+      "categoria_agrupada": "computers_accessories",
+      "pedidos": 6480,
+      "tasa_insatisfaccion": 22.7
+    },
+    {
+      "categoria_agrupada": "baby",
+      "pedidos": 2739,
+      "tasa_insatisfaccion": 22.38
+    },
+    {
+      "categoria_agrupada": "watches_gifts",
+      "pedidos": 5436,
+      "tasa_insatisfaccion": 22.26
+    },
+    {
+      "categoria_agrupada": "electronics",
+      "pedidos": 2483,
+      "tasa_insatisfaccion": 20.94
+    },
+    {
+      "categoria_agrupada": "auto",
+      "pedidos": 3774,
+      "tasa_insatisfaccion": 20.43
+    },
+    {
+      "categoria_agrupada": "other",
+      "pedidos": 20271,
+      "tasa_insatisfaccion": 20.26
+    },
+    {
+      "categoria_agrupada": "housewares",
+      "pedidos": 5646,
+      "tasa_insatisfaccion": 19.96
+    },
+    {
+      "categoria_agrupada": "garden_tools",
+      "pedidos": 3381,
+      "tasa_insatisfaccion": 19.58
+    },
+    {
+      "categoria_agrupada": "health_beauty",
+      "pedidos": 8567,
+      "tasa_insatisfaccion": 19.03
+    },
+    {
+      "categoria_agrupada": "cool_stuff",
+      "pedidos": 3502,
+      "tasa_insatisfaccion": 18.93
+    },
+    {
+      "categoria_agrupada": "toys",
+      "pedidos": 3757,
+      "tasa_insatisfaccion": 18.84
+    },
+    {
+      "categoria_agrupada": "sports_leisure",
+      "pedidos": 7448,
+      "tasa_insatisfaccion": 18.46
+    },
+    {
+      "categoria_agrupada": "perfumery",
+      "pedidos": 3059,
+      "tasa_insatisfaccion": 18.31
+    }
+  ]
+}
