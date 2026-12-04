@@ -7,6 +7,7 @@ Escuela de Ingeniería | Especialización en Inteligencia Artificial
 
 ## Enlaces del Proyecto
 - **Aplicación Interactiva (Streamlit Cloud):** https://aca-1---aprendizaje-automatico-bxjyg7pwfjd3bmtqnmtgxf.streamlit.app/
+- **Video de Sustentación (YouTube):** https://www.youtube.com/watch?v=cWh9X6aQTgA
 - **Repositorio GitHub:** https://github.com/necaballerom-sketch/ACA-1---APRENDIZAJE-AUTOMATICO
 
 ## Descripción del Proyecto

@@ -721,29 +721,32 @@ def main() -> None:
 
     # 3) Preparar segmentos de video sincronizados con audio
     print("3/5 Construyendo segmentos 1080p sincronizados...")
-    live_webm = clips_dir / "streamlit_live_demo.webm"
-    live_src_dur = get_duration(live_webm)
-    demo_segs = [s for s in segments if s["slide"].startswith("live_demo")]
-    demo_target_total = sum(s["total_dur"] for s in demo_segs)
-    speed_factor = demo_target_total / live_src_dur  # setpts = speed_factor * PTS
+    live1_webm = clips_dir / "demo_part1_simulador.webm"
+    live2_webm = clips_dir / "demo_part2_tabs.webm"
+    # Recortar 1.8s iniciales de carga en cada clip para entrar directo con la pantalla 100% nítida
+    trim1_start = 1.8
+    trim2_start = 2.8
+    live1_usable = max(1.0, get_duration(live1_webm) - trim1_start)
+    live2_usable = max(1.0, get_duration(live2_webm) - trim2_start)
 
-    # Convertir demo completa ajustada a duración exacta de los dos segmentos de demo
+    demo_segs = [s for s in segments if s["slide"].startswith("live_demo")]
     demo_part1_dur = demo_segs[0]["total_dur"]
     demo_part2_dur = demo_segs[1]["total_dur"]
+    speed1 = demo_part1_dur / live1_usable
+    speed2 = demo_part2_dur / live2_usable
 
     seg_mp4s: list[Path] = []
     for idx, seg in enumerate(segments):
         seg_out = clips_dir / f"seg_{idx:02d}_{seg['id']}.mp4"
         dur = seg["total_dur"]
-        # Audio del segmento: mp3 + silencio exacto de pad_after, resampleado a 44100 Hz stereo
         if seg["slide"] == "live_demo_1":
             run_ff(
                 [
-                    "-i", str(live_webm),
+                    "-ss", f"{trim1_start:.2f}", "-i", str(live1_webm),
                     "-i", str(ov_paola),
                     "-i", str(seg["audio_path"]),
                     "-filter_complex",
-                    f"[0:v]setpts={speed_factor:.6f}*PTS,trim=start=0:duration={demo_part1_dur:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[v0];"
+                    f"[0:v]setpts={speed1:.6f}*PTS,trim=start=0:duration={dur:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[v0];"
                     f"[v0][1:v]overlay=0:0,fade=t=in:st=0:d=0.35[vout];"
                     f"[2:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur={seg['pad_after']:.3f},atrim=0:{dur:.3f}[aout]",
                     "-map", "[vout]", "-map", "[aout]",
@@ -755,12 +758,12 @@ def main() -> None:
         elif seg["slide"] == "live_demo_2":
             run_ff(
                 [
-                    "-i", str(live_webm),
+                    "-ss", f"{trim2_start:.2f}", "-i", str(live2_webm),
                     "-i", str(ov_nicols),
                     "-i", str(seg["audio_path"]),
                     "-filter_complex",
-                    f"[0:v]setpts={speed_factor:.6f}*PTS,trim=start={demo_part1_dur:.3f}:duration={demo_part2_dur:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[v0];"
-                    f"[v0][1:v]overlay=0:0,fade=t=out:st={max(0.0, demo_part2_dur-0.35):.3f}:d=0.35[vout];"
+                    f"[0:v]setpts={speed2:.6f}*PTS,trim=start=0:duration={dur:.3f},setpts=PTS-STARTPTS,fps=30,format=yuv420p[v0];"
+                    f"[v0][1:v]overlay=0:0,fade=t=out:st={max(0.0, dur-0.35):.3f}:d=0.35[vout];"
                     f"[2:a]aresample=44100,aformat=channel_layouts=stereo,apad=pad_dur={seg['pad_after']:.3f},atrim=0:{dur:.3f}[aout]",
                     "-map", "[vout]", "-map", "[aout]",
                     "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",

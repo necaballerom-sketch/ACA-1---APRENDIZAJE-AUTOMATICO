@@ -1,7 +1,10 @@
 """
 Lanza la aplicación Streamlit localmente, valida su funcionamiento en vivo,
-captura pantallas en alta resolución para el Póster PDF y graba una demostración
-interactiva real en 1920x1080 para el Video de Sustentación.
+captura pantallas en alta resolución y graba DOS clips en 1920x1080
+(100% sincronizados, esperando a que Streamlit termine cada ejecución para evitar
+pantallas atenuadas o pestañas vacías):
+  - video/clips/demo_part1_simulador.webm (Paola: Simulador en vivo rojo -> verde)
+  - video/clips/demo_part2_tabs.webm      (Nicols: Comparativa & ROI + Explorador de Casos Reales)
 """
 
 from __future__ import annotations
@@ -9,6 +12,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -26,6 +30,24 @@ def wait_for_streamlit(url: str, timeout: int = 45) -> None:
         except Exception:
             time.sleep(0.5)
     raise RuntimeError(f"Streamlit no respondió en {url} dentro de {timeout}s")
+
+
+def wait_streamlit_idle(page, extra_ms: int = 1200) -> None:
+    """Espera a que desaparezca el indicador de ejecución ('Running/Stop') y la opacidad sea 1."""
+    page.wait_for_timeout(400)
+    try:
+        page.wait_for_function(
+            """() => {
+                const status = document.querySelector('[data-testid="stStatusWidget"]');
+                if (status && status.innerText && status.innerText.trim().length > 0) return false;
+                const stale = document.querySelectorAll('[data-stale="true"]');
+                return stale.length === 0;
+            }""",
+            timeout=25000,
+        )
+    except Exception:
+        pass
+    page.wait_for_timeout(extra_ms)
 
 
 def scroll_to_top(page) -> None:
@@ -52,14 +74,17 @@ def scroll_to_text(page, text: str) -> None:
 
 
 def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--part2-only", action="store_true")
+    args = parser.parse_args()
+
     base_dir = Path(__file__).resolve().parents[1]
     py = sys.executable
-    port = 8511
+    port = 8512
     url = f"http://127.0.0.1:{port}"
 
-    shots_dir = base_dir / "outputs" / "screenshots"
     clips_dir = base_dir / "video" / "clips"
-    shots_dir.mkdir(parents=True, exist_ok=True)
     clips_dir.mkdir(parents=True, exist_ok=True)
 
     proc = subprocess.Popen(
@@ -79,101 +104,120 @@ def main() -> None:
             "false",
         ],
         cwd=str(base_dir),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
 
     try:
         wait_for_streamlit(url)
-        time.sleep(2.0)
+        time.sleep(2.5)
 
         with sync_playwright() as p:
             browser = p.chromium.launch(channel="chrome", headless=True)
 
-            # 1) Capturas limpias para el póster (1440x900)
-            ctx_shot = browser.new_context(viewport={"width": 1440, "height": 960}, device_scale_factor=2)
-            page = ctx_shot.new_page()
-            page.goto(url, wait_until="networkidle")
-            page.wait_for_selector("text=Monitor Predictivo de Insatisfacción", timeout=30000)
-            page.wait_for_timeout(2500)
+            # Calentar caché de modelos en Streamlit antes de grabar
+            warm_ctx = browser.new_context(viewport={"width": 1920, "height": 1080})
+            wpage = warm_ctx.new_page()
+            wpage.goto(url, wait_until="networkidle")
+            wpage.wait_for_selector("text=Resultado de Inferencia Comparativa", timeout=30000)
+            wait_streamlit_idle(wpage, 1000)
+            warm_ctx.close()
 
-            # Scroll al resultado de inferencia en vivo para la captura del simulador
-            page.evaluate(
-                """() => {
-                    const el = Array.from(document.querySelectorAll('h3')).find(e => e.textContent.includes('Resultado de Inferencia'));
-                    if (el) el.scrollIntoView({behavior: 'instant', block: 'start'});
-                }"""
-            )
-            page.wait_for_timeout(1200)
-            page.screenshot(path=str(shots_dir / "streamlit_simulador_alto_riesgo.png"))
+            # =================================================================
+            # CLIP 1 (Paola): Simulador en vivo (Alerta Roja -> Cambio -> Verde)
+            # =================================================================
+            if not args.part2_only:
+                rec1 = Path(tempfile.mkdtemp(prefix="aca1_rec1_"))
 
-            # Captura superior (Hero + controles)
-            scroll_to_top(page)
-            page.wait_for_timeout(800)
-            page.screenshot(path=str(shots_dir / "streamlit_hero_controles.png"))
+                ctx1 = browser.new_context(
+                    viewport={"width": 1920, "height": 1080},
+                    record_video_dir=str(rec1),
+                    record_video_size={"width": 1920, "height": 1080},
+                )
+                p1 = ctx1.new_page()
+                p1.goto(url, wait_until="networkidle")
+                p1.wait_for_selector("text=Resultado de Inferencia Comparativa", timeout=30000)
+                wait_streamlit_idle(p1, 1500)
 
-            # Captura Tab 2 (Comparativa de Modelos & ROI)
-            page.get_by_role("tab", name="📈 Comparativa de Modelos & ROI").click()
-            page.wait_for_timeout(2500)
-            page.screenshot(path=str(shots_dir / "streamlit_comparativa.png"))
-            ctx_shot.close()
+                # Mostrar vista inicial con controles y bajar al veredicto ROJO (96.4% / 96.8%)
+                p1.wait_for_timeout(1500)
+                scroll_to_text(p1, "Resultado de Inferencia Comparativa")
+                p1.wait_for_timeout(7500)
 
-            # 2) Grabación de demostración en vivo (1920x1080)
-            rec_tmp = clips_dir / "raw_rec"
-            if rec_tmp.exists():
-                shutil.rmtree(rec_tmp)
-            rec_tmp.mkdir(parents=True, exist_ok=True)
+                # Cambiar escenario en sidebar a Entrega Óptima y esperar recálculo completo (sin atenuación)
+                sidebar_box = p1.locator('[data-testid="stSidebar"] [data-testid="stSelectbox"]').first
+                sidebar_box.click()
+                p1.wait_for_timeout(800)
+                p1.get_by_text("Entrega Óptima (A tiempo, mismo estado)", exact=True).click()
+                p1.wait_for_selector("text=RIESGO BAJO", timeout=25000)
+                wait_streamlit_idle(p1, 1200)
 
-            ctx_vid = browser.new_context(
+                # Asegurar scroll limpio en el veredicto VERDE y sostener
+                scroll_to_text(p1, "Resultado de Inferencia Comparativa")
+                p1.wait_for_timeout(7000)
+
+                vid1_path = p1.video.path()
+                ctx1.close()
+                dst1 = clips_dir / "demo_part1_simulador.webm"
+                shutil.move(vid1_path, dst1)
+                shutil.rmtree(rec1, ignore_errors=True)
+                print(f"Clip 1 guardado: {dst1} ({dst1.stat().st_size:,} bytes)")
+
+            # =================================================================
+            # CLIP 2 (Nicols): Tab 2 Comparativa & ROI + Tab 3 Explorador Casos
+            # =================================================================
+            rec2 = Path(tempfile.mkdtemp(prefix="aca1_rec2_"))
+
+            ctx2 = browser.new_context(
                 viewport={"width": 1920, "height": 1080},
-                record_video_dir=str(rec_tmp),
+                record_video_dir=str(rec2),
                 record_video_size={"width": 1920, "height": 1080},
             )
-            vpage = ctx_vid.new_page()
-            vpage.goto(url, wait_until="networkidle")
-            vpage.wait_for_selector("text=Monitor Predictivo de Insatisfacción", timeout=30000)
-            vpage.wait_for_timeout(3500)
+            p2 = ctx2.new_page()
+            p2.goto(url, wait_until="networkidle")
+            p2.wait_for_selector("text=Resultado de Inferencia Comparativa", timeout=30000)
+            wait_streamlit_idle(p2, 2000)
 
-            # Bajar a mostrar los resultados del escenario Retraso Logístico Crítico (+9 días)
-            scroll_to_text(vpage, "Resultado de Inferencia Comparativa")
-            vpage.wait_for_timeout(7500)
+            # Abrir Tab 2 (Comparativa de Modelos & ROI) y verificar activación real
+            tab2 = p2.get_by_role("tab", name="📈 Comparativa de Modelos & ROI")
+            tab2.click()
+            p2.wait_for_selector("text=Tabla Comparativa Completa", state="visible", timeout=25000)
+            wait_streamlit_idle(p2, 2000)
+            p2.screenshot(path=str(clips_dir / "verify_tab2.png"))
 
-            # Cambiar escenario en sidebar a "Entrega Óptima" para demostrar recálculo instantáneo en vivo
-            sidebar_box = vpage.locator('[data-testid="stSidebar"] [data-testid="stSelectbox"]').first
-            sidebar_box.click()
-            vpage.wait_for_timeout(1200)
-            vpage.get_by_text("Entrega Óptima (A tiempo, mismo estado)", exact=True).click()
-            vpage.wait_for_timeout(2600)
+            # Mostrar KPIs + Tabla + Curvas ROC/PR nítidas
+            p2.wait_for_timeout(2500)
+            scroll_to_text(p2, "Curva ROC Comparativa")
+            p2.wait_for_timeout(4500)
 
-            # Mostrar el veredicto VERDE (Riesgo Bajo) recalculado por los 3 modelos
-            scroll_to_text(vpage, "Resultado de Inferencia Comparativa")
-            vpage.wait_for_timeout(7500)
+            # Mostrar Simulador de Retorno Económico CRM
+            scroll_to_text(p2, "Simulador de Retorno Económico CRM")
+            p2.wait_for_timeout(4500)
 
-            # Volver arriba y abrir pestaña Comparativa de Modelos & ROI
-            scroll_to_top(vpage)
-            vpage.wait_for_timeout(1200)
-            vpage.get_by_role("tab", name="📈 Comparativa de Modelos & ROI").click()
-            vpage.wait_for_timeout(4500)
-            scroll_to_text(vpage, "Curva ROC Comparativa")
-            vpage.wait_for_timeout(5000)
-            scroll_to_text(vpage, "Simulador de Retorno Económico CRM")
-            vpage.wait_for_timeout(5000)
+            # Volver arriba y abrir Tab 3 (Explorador de Casos Reales) esperando contenido visible
+            scroll_to_top(p2)
+            p2.wait_for_timeout(800)
+            tab3 = p2.get_by_role("tab", name="🔎 Explorador de Casos Reales (Test)")
+            tab3.click()
+            p2.wait_for_selector("text=Review Score Real", state="visible", timeout=25000)
+            p2.wait_for_selector("text=ID del pedido:", state="visible", timeout=25000)
+            wait_streamlit_idle(p2, 2000)
 
-            # Abrir pestaña Explorador de Casos Reales (Test Set)
-            scroll_to_top(vpage)
-            vpage.wait_for_timeout(1000)
-            vpage.get_by_role("tab", name="🔎 Explorador de Casos Reales (Test)").click()
-            vpage.wait_for_timeout(5500)
+            # Filtrar a "Insatisfechos reales (Score 1-3)" y esperar a que termine el recálculo completo
+            p2.get_by_text("Insatisfechos reales (Score 1-3)", exact=True).click()
+            wait_streamlit_idle(p2, 2500)
+            p2.wait_for_selector("text=Review Score Real", state="visible", timeout=20000)
+            p2.screenshot(path=str(clips_dir / "verify_tab3.png"))
+            p2.wait_for_timeout(5500)
 
-            video_path = vpage.video.path()
-            ctx_vid.close()
+            vid2_path = p2.video.path()
+            ctx2.close()
+            dst2 = clips_dir / "demo_part2_tabs.webm"
+            shutil.move(vid2_path, dst2)
+            shutil.rmtree(rec2, ignore_errors=True)
+            print(f"Clip 2 guardado: {dst2} ({dst2.stat().st_size:,} bytes)")
+
             browser.close()
-
-            dst_video = clips_dir / "streamlit_live_demo.webm"
-            shutil.move(video_path, dst_video)
-            shutil.rmtree(rec_tmp, ignore_errors=True)
-            print(f"Screenshots guardados en: {shots_dir}")
-            print(f"Video en vivo guardado en: {dst_video} ({dst_video.stat().st_size:,} bytes)")
 
     finally:
         proc.terminate()
